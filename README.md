@@ -1,1 +1,46 @@
-# SSS2026
+# SSS2026 — Strumenti di Sviluppo Software
+
+Repository for the **CI/CD (Continuous Integration / Continuous Deployment)**
+part of the *Strumenti di Sviluppo Software* course on the Università degli Studi di Genova.
+
+## The course in context
+
+*Strumenti di Sviluppo Software* covers the tools and practices behind modern
+software development: version control and collaboration, build and dependency
+management, automated testing, containers, and the automation of the delivery
+process.
+
+This repository focuses on the **CI/CD** block. CI/CD is the set of practices
+and tools that turn a code change into a reliable release with as little manual
+work as possible:
+
+- **Continuous Integration (CI)** — every change pushed to the shared
+  repository is built and tested automatically, so integration errors are found
+  immediately.
+- **Continuous Delivery (CD)** — every validated change is packaged and kept
+  ready to be deployed at any time.
+- **Continuous Deployment** — the validated change is released to production
+  automatically, without manual intervention.
+
+A pipeline typically runs **source control → build → automated tests →
+quality and security checks → package (e.g. a container image) → deploy →
+monitor**. The course builds this pipeline step by step, and every stage is
+practised in this repository.
+
+## Repository layout
+
+```text
+SSS2026/
+├── README.md              # this general overview
+└── 01,02-git/             # Git part
+    ├── README.md          # specific README (topics 01 and 02 + Lab 1)
+    ├── lecture_notes/     # course PDFs for this part
+    └── lab1/              # Lab 1 output (file1.txt)
+```
+
+## Part READMEs
+
+Direct links to the specific README of each part. New links will be appended
+here as the remaining parts are added.
+
+- [Git — version control and collaboration (01–02)](./01,02-git/README.md)
