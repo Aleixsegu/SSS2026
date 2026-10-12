@@ -32,8 +32,8 @@ practised in this repository.
 ```text
 SSS2026/
 ├── README.md              # this general overview
-└── 01,02-git/             # Git part
-    ├── README.md          # specific README (topics 01 and 02 + Lab 1)
+└── 01,02,03-git/          # Git part
+    ├── README.md          # specific README (topics 01, 02 and 03 + Lab 1)
     ├── lecture_notes/     # course PDFs for this part
     └── lab1/              # Lab 1 output (file1.txt)
 ```
@@ -43,4 +43,4 @@ SSS2026/
 Direct links to the specific README of each part. New links will be appended
 here as the remaining parts are added.
 
-- [Git — version control and collaboration (01–02)](./01,02-git/README.md)
+- [Git — version control, collaboration and open source (01–03)](./01,02,03-git/README.md)

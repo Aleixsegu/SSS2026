@@ -1,9 +1,9 @@
-# Git: Version Control and Collaboration
+# Git: Version Control, Collaboration and Open Source
 
 [Back to the general README](../README.md)
 
-Concise notes on topics 01 and 02, followed by the lab exercise carried out in
-[`lab1/`](./lab1).
+Concise notes on topics 01, 02 and 03, followed by the lab exercise carried out
+in [`lab1/`](./lab1).
 
 ---
 
@@ -160,3 +160,55 @@ The lab was implemented in the public repository
 Final state: `main` contains the merged history, `file1.txt` holds the resolved
 content, and the remote `origin/main` is up to date with the local branch.
 
+---
+
+## 03 — Open Source Software and Collaboration
+
+**Evolution.** Collaboration moved from patch files sent through mailing lists
+(high friction, hard project discovery) to centralized web platforms such as
+GitHub and GitLab that host distributed Git repositories. Standardized
+contribution paths and visual diffing lowered the barrier to entry worldwide.
+
+**Discovery and accessibility**
+- Repositories indexed and searchable by topic, language and popularity.
+- Code browsing, syntax highlighting and `blame` directly in the browser.
+- One-click **fork** and **clone** to start experimenting.
+- A single URL acts as the project home for code, docs and discussion.
+
+**Social coding.** Developer profiles with contribution graphs work as a live
+technical portfolio; stars, watchers and forks signal project health; feeds let
+people follow maintainers and trends.
+
+**Issue tracking.** Structured bug reports and feature requests, labels,
+milestones and `good first issue` tags, cross-references between issues,
+commits and PRs (`#123`), and threaded discussions that preserve decisions.
+
+**The pull-request model.** A PR is a formal request to merge changes from a
+contributor's branch/fork into the main repository. Anyone can propose changes
+without direct commit rights, and reviewers get one unified space for diffs,
+line comments, automated test results and discussion.
+
+**Standard contributor workflow**
+1. **Fork** the upstream repository (a server-side copy under your account,
+   with an `upstream` remote to stay in sync).
+2. **Clone** your fork locally and create a dedicated branch
+   (`git switch -c fix/...`).
+3. Make **atomic commits** with descriptive messages, run tests locally, and
+   **push** the branch to your fork.
+4. Open a **pull request** and go through **code review**: inline feedback,
+   suggested changes, and new pushes that update the PR automatically.
+5. **CI/CD checks** run automatically (unit/integration/e2e tests, linting,
+   security and dependency scans) and block merges that fail.
+6. **Merge** using squash, rebase or a merge commit; the feature branch is
+   cleaned up and linked issues close automatically.
+
+**Governance, licences and documentation.** Licences (MIT, Apache 2.0, GPL),
+a `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md` guidelines and clear maintainer
+roles provide legal and structural clarity. Documentation lives with the code:
+`README`, project wikis, generated sites (GitHub Pages) and inline Markdown
+comments.
+
+**Overall value.** Public PR history is verifiable proof of skills, open
+collaboration accelerates innovation (Linux, React, Kubernetes), enterprises
+build on open-source tools, and students get free access to professional-grade
+code.
