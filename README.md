@@ -36,9 +36,10 @@ SSS2026/
 │   ├── README.md          # specific README (topics 01, 02 and 03 + Lab 1)
 │   ├── lecture_notes/     # course PDFs for this part
 │   └── lab1/              # Lab 1 output (file1.txt)
-└── 04-docker/             # Docker part
-    ├── README.md          # specific README (topic 04)
-    └── lecture_notes/     # course PDFs for this part
+└── 04,05-docker/          # Docker part
+    ├── README.md          # specific README (topics 04 and 05 + Lab 2)
+    ├── lecture_notes/     # course PDFs for this part
+    └── lab2/              # Docker lab (Dockerfile, HTML page and instructions)
 ```
 
 ## Part READMEs
@@ -47,4 +48,4 @@ Direct links to the specific README of each part. New links will be appended
 here as the remaining parts are added.
 
 - [Git — version control, collaboration and open source (01–03)](./01,02,03-git/README.md)
-- [Docker — containerization of applications (04)](./04-docker/README.md)
+- [Docker — containerization, CLI and Dockerfile (04–05)](./04,05-docker/README.md)

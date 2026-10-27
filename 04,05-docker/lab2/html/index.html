@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SSS2026 — Container Login</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="card">
+    <header>
+      <p class="eyebrow">Docker · Lab 2</p>
+      <h1>Welcome back</h1>
+      <p class="subtitle">Sign in to the containerized demo.</p>
+    </header>
+
+    <form id="login-form" novalidate>
+      <label for="username">Username</label>
+      <input id="username" name="username" type="text" autocomplete="username"
+             placeholder="student" required>
+
+      <label for="password">Password</label>
+      <div class="password-row">
+        <input id="password" name="password" type="password"
+               autocomplete="current-password" placeholder="••••••••" required>
+        <button type="button" id="toggle-password" class="ghost"
+                aria-label="Show password">Show</button>
+      </div>
+
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <button type="submit" class="primary">Sign in</button>
+    </form>
+
+    <section id="welcome" class="welcome" hidden>
+      <h2>Hello, <span id="user-name"></span>!</h2>
+      <p>Your session started at <span id="session-time"></span>.</p>
+      <button type="button" id="logout" class="ghost">Sign out</button>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
