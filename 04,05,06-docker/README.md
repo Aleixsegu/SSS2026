@@ -1,10 +1,12 @@
-# Docker: Containerization, CLI and Dockerfile
+# Docker: Containerization, CLI, Dockerfile and Web APIs
 
 [Back to the general README](../README.md)
 
-Concise notes on topics 04 and 05, followed by the lab exercise carried out in
-[`lab2/`](./lab2). See [`lab2/README.md`](./lab2/README.md) for the build and
-run instructions.
+Concise notes on topics 04, 05 and 06. Lab 2 (topics 04–05) follows the topic
+05 notes and Lab 3 (topic 06) follows the topic 06 notes. The exercises live in
+[`lab2/`](./lab2) and [`lab3/`](./lab3); see
+[`lab2/README.md`](./lab2/README.md) and [`lab3/README.md`](./lab3/README.md) for
+the build and run instructions.
 
 ---
 
@@ -179,3 +181,167 @@ The exercise lives in [`lab2/`](./lab2), which contains the `Dockerfile`, the
 
 The container `sss2026-web` is left running on port **8080**; it can be stopped
 and removed with `docker stop sss2026-web` and `docker rm sss2026-web`.
+
+---
+
+## 06 — Web Applications and Web APIs
+
+**Web application**
+- Software executed inside a **browser**; nothing is installed on the device.
+- Traditional monolith: HTML templates rendered on the server, full-page
+  roundtrips on every interaction and one unified release for UI and backend.
+- Decoupled services: stateless endpoints that exchange **JSON**, one API for
+  web, mobile and IoT, and autonomous teams with independent release cycles.
+
+**Layered architecture**
+- **Presentation layer:** user interface and interactive feedback.
+- **Application layer:** domain rules, business logic and workflows.
+- **Data storage layer:** ACID persistence and analytical storage.
+- The guiding principle is **separation of responsibilities**.
+
+**Frontend vs backend**
+- Frontend: DOM orchestration (React, Vue, native Web APIs), ephemeral state
+  (form inputs, animations, navigation flags), client-side validation and asset
+  optimisation (hydration, bundle splitting, edge caching).
+- Backend: canonical business rules and invariants, security and authorisation
+  (identity, RBAC, tokens), persistence and transactions (SQL/NoSQL), and
+  integrations with payment gateways, email and message queues.
+
+**Rendering strategies**
+- **CSR** (e.g. Angular): the server returns a minimal HTML shell plus a large
+  JS bundle; the browser fetches JSON and builds the DOM. Smooth transitions
+  and no server rendering load, but slower FCP and weaker SEO.
+- **SSR** (e.g. Next.js): the server renders HTML on every request. Immediate
+  FCP and good SEO, but more server CPU and a later TTI.
+- **SSG:** HTML is pre-generated during the CI/CD build, distributed through
+  CDN edge nodes and hydrated on the client.
+
+**Deployment topologies**
+- **Monolith:** UI, business logic and data access in one deployable unit;
+  simple releases, centralized debugging and in-memory calls, but the whole app
+  scales together, the codebase couples over time and releases conflict.
+- **Microservices:** small services (auth, orders, inventory, …) with a
+  **database per service**, API encapsulation and boundaries aligned with
+  Conway's law and autonomous teams.
+
+**Web API fundamentals**
+- A **digital contract** defines request structure, validation rules and
+  response schemas, so clients need not know the backend language.
+- Essential parts: **endpoint URI**, **HTTP method** and **headers**
+  (authentication tokens, content types).
+- Request lifecycle: **DNS resolution → TLS handshake → server routing →
+  JSON payload streaming**.
+
+**REST**
+- Roy Fielding (2000): an **architectural style**, not a protocol. It reuses
+  HTTP methods, caching semantics and status codes, and keeps client and server
+  loosely coupled.
+- Constraints: **client-server separation**, **statelessness**, explicit
+  caching and a **layered system** (proxies, load balancers, CDNs).
+- Resource URIs use **nouns, not verbs** (`/api/v1/orders`), support hierarchical
+  nesting (`/users/42/invoices`) and query-string filters
+  (`?status=paid&limit=20`).
+
+**HTTP semantics**
+- `GET` is safe and idempotent; `POST` is neither; `PUT` is idempotent but not
+  safe; `PATCH` is neither; `DELETE` is idempotent but not safe.
+- Status codes: **2xx** success (200, 201, 204), **3xx** redirection (301, 304),
+  **4xx** client error (400, 401, 404, 422), **5xx** server error (500, 502,
+  503).
+- Headers: `Accept` and `Content-Type` negotiate the representation,
+  `Authorization: Bearer <token>` carries credentials and `Cache-Control`
+  instructs intermediate proxies.
+
+**API security**
+- **Authentication** answers *who are you?* (API keys, Basic credentials, JWT
+  signatures).
+- **Authorization** answers *what are you allowed to do?* (RBAC roles, OAuth2
+  scopes).
+
+---
+
+### Lab 3 — Full Exercise Statement
+
+> At **https://github.com/mmenapace/SomeBankingApp** you will find a web app.
+> The application is organised in two folders:
+> - **Backend** contains a FastAPI application.
+> - **Frontend** contains an Angular application.
+>
+> Run details are in its `README.md`.
+>
+> Using DevTools, Postman, etc., verify the exchanges between frontend and
+> backend.
+>
+> **Backend:** create and activate a venv, install the requirements and run
+> FastAPI.
+>
+> **Frontend:** install Node and launch the application with `npm start`.
+>
+> Test the application features (transfer, credit cards, …).
+>
+> **Docker:** create a Dockerfile for each of the two components (frontend and
+> backend), run two containers and execute both applications, and configure
+> Docker networking.
+
+### What Was Done in This Folder
+
+The exercise is implemented in [`lab3/`](./lab3), with one Dockerfile per
+component: [`lab3/backend/Dockerfile`](./lab3/backend/Dockerfile) and
+[`lab3/frontend/Dockerfile`](./lab3/frontend/Dockerfile). The build instructions
+are in [`lab3/README.md`](./lab3/README.md).
+
+1. **No vendored source.** Instead of copying the upstream project into this
+   repository, each Dockerfile runs
+   `git clone --depth 1 https://github.com/mmenapace/SomeBankingApp.git repo`
+   during the build. `git` is installed in both base images.
+2. **Backend image.** `python:3.12-slim` clones the repository, sets
+   `/app/repo/backend` as the working directory, installs
+   `pip install -r requirements.txt "fastapi[standard]"`, exposes `8000` and
+   starts the API with
+   `fastapi run main.py --host 0.0.0.0 --port 8000` (the deployment command
+   documented upstream).
+3. **Frontend image.** `node:22-alpine` clones the repository, sets
+   `/app/repo/frontend` as the working directory, installs dependencies with
+   `npm ci` from the committed lockfile, exposes `4200` and runs
+   `npm start -- --host 0.0.0.0 --port 4200` so the Angular dev server is
+   reachable outside the container.
+4. **Build.** `docker build -t sss2026-banking-backend:1.0 ./backend` produced
+   image `35b06bc613e1`, and
+   `docker build -t sss2026-banking-frontend:1.0 ./frontend` produced image
+   `d784d53b3bc4`.
+5. **Docker networking.** `docker network create banking-net` created a
+   user-defined bridge network. The backend joined it as
+   `banking-backend` (`172.18.0.2`) and the frontend as `banking-frontend`
+   (`172.18.0.3`). Name resolution was verified from the frontend container:
+   `docker exec banking-frontend wget -qO- http://banking-backend:8000/openapi.json`
+   returned the OpenAPI document.
+6. **Two containers.** `docker run -d --name banking-backend --network
+   banking-net -p 8000:8000 sss2026-banking-backend:1.0` started container
+   `c65e1c5bf001`, and `docker run -d --name banking-frontend --network
+   banking-net -p 4200:4200 sss2026-banking-frontend:1.0` started container
+   `eeb0dc0e173c`. `http://localhost:8000/docs` and
+   `http://localhost:4200` both returned **HTTP 200**.
+7. **API tests (Postman/curl equivalent).** Two users were created through
+   `POST /users/` (IDs `2` and `3`, initial balance €1000 each; ID `1` is the
+   demo user already present in the `bank.db` bundled with the upstream clone).
+   An IBAN transfer of €100 left the sender with €900 and the receiver with
+   €1100. A card was issued (`4000523909727000`), recharged with €50 (sender
+   €850, card €50) and
+   charged €20 at “Docker Coffee” (card €30). `GET /transactions/audit` returned
+   the `IBAN_TRANSFER`, `CARD_RECHARGE` and `CARD_PAYMENT` entries.
+8. **DevTools verification.** The Angular app was opened at
+   `http://localhost:4200`. The Network tab showed
+   `GET http://127.0.0.1:8000/transactions/audit` (**200**), the CORS preflight
+   `OPTIONS /users/` (**200**) and `POST /users/` (**201**) after creating a
+   user from the form. The browser, not the frontend container, calls the API:
+   the hardcoded `http://127.0.0.1:8000` reaches the host-published backend, and
+   CORS accepts the `http://localhost:4200` origin.
+9. **Persistence.** The SQLite database lives at `backend/bank.db` inside the
+   backend container, so the data is lost when the container is removed. No
+   volume was added because the exercise does not require it.
+10. **Cleanup.** The stack can be stopped with `docker stop banking-frontend
+    banking-backend`, removed with `docker rm banking-frontend banking-backend`
+    and the network deleted with `docker network rm banking-net`.
+
+The three containers (`sss2026-web`, `banking-backend` and `banking-frontend`)
+are left running on ports **8080**, **8000** and **4200**.

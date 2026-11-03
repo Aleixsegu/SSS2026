@@ -24,7 +24,7 @@ lab2/
 
 ## Build
 
-From this folder (`04,05-docker/lab2`):
+From this folder (`04,05,06-docker/lab2`):
 
 ```bash
 docker build -t sss2026-web:1.0 .
