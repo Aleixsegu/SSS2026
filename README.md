@@ -36,11 +36,14 @@ SSS2026/
 │   ├── README.md          # specific README (topics 01, 02 and 03 + Lab 1)
 │   ├── lecture_notes/     # course PDFs for this part
 │   └── lab1/              # Lab 1 output (file1.txt)
-└── 04,05,06-docker/       # Docker part
-    ├── README.md          # specific README (topics 04, 05 and 06 + Labs 2 and 3)
-    ├── lecture_notes/     # course PDFs for this part
-    ├── lab2/              # Docker lab (Dockerfile, HTML page and instructions)
-    └── lab3/              # Web app lab (backend and frontend Dockerfiles)
+├── 04,05,06-docker/       # Docker part
+│   ├── README.md          # specific README (topics 04, 05 and 06 + Labs 2 and 3)
+│   ├── lecture_notes/     # course PDFs for this part
+│   ├── lab2/              # Docker lab (Dockerfile, HTML page and instructions)
+│   └── lab3/              # Web app lab (backend and frontend Dockerfiles)
+└── 07-cloud/              # Cloud part
+    ├── README.md          # specific README (topic 07 + Lab 4)
+    └── lecture_notes/     # course PDFs for this part
 ```
 
 ## Part READMEs
@@ -50,3 +53,4 @@ here as the remaining parts are added.
 
 - [Git — version control, collaboration and open source (01–03)](./01,02,03-git/README.md)
 - [Docker — containerization, CLI, Dockerfile and Web APIs (04–06)](./04,05,06-docker/README.md)
+- [Cloud — cloud computing, containers and Azure (07)](./07-cloud/README.md)
