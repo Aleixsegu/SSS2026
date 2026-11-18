@@ -1,0 +1,28 @@
+services:
+  backend:
+    image: sss2026-banking-backend:lab5
+    expose:
+      - "8000"
+    networks:
+      - banking-net
+
+  frontend:
+    image: sss2026-banking-frontend:lab5
+    expose:
+      - "4200"
+    networks:
+      - banking-net
+
+  proxy:
+    image: sss2026-banking-proxy:lab5
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - banking-net
+
+networks:
+  banking-net:
+    driver: bridge

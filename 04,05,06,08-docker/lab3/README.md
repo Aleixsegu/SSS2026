@@ -29,7 +29,7 @@ lab3/
 
 ## Build
 
-From this folder (`04,05,06-docker/lab3`):
+From this folder (`04,05,06,08-docker/lab3`):
 
 ```bash
 docker build -t sss2026-banking-backend:1.0 ./backend

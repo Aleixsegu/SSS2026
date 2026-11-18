@@ -1,12 +1,12 @@
-# Docker: Containerization, CLI, Dockerfile and Web APIs
+# Docker: Containerization, CLI, Dockerfile, Web APIs and Docker Compose
 
 [Back to the general README](../README.md)
 
-Concise notes on topics 04, 05 and 06. Lab 2 (topics 04–05) follows the topic
-05 notes and Lab 3 (topic 06) follows the topic 06 notes. The exercises live in
-[`lab2/`](./lab2) and [`lab3/`](./lab3); see
-[`lab2/README.md`](./lab2/README.md) and [`lab3/README.md`](./lab3/README.md) for
-the build and run instructions.
+Concise notes on topics 04, 05, 06 and 08. Lab 2 (topics 04–05) follows the
+topic 05 notes, Lab 3 (topic 06) follows the topic 06 notes and Lab 5 (topic
+08) follows the topic 08 notes. The exercises live in [`lab2/`](./lab2),
+[`lab3/`](./lab3) and [`lab5/`](./lab5); see their READMEs for the build and run
+instructions.
 
 ---
 
@@ -345,3 +345,192 @@ are in [`lab3/README.md`](./lab3/README.md).
 
 The three containers (`sss2026-web`, `banking-backend` and `banking-frontend`)
 are left running on ports **8080**, **8000** and **4200**.
+
+---
+
+## 08 — Microservices and Docker Compose
+
+**The monolith**
+- A single codebase bundles UI, business logic and data access, and all
+  components share one technology stack and one database.
+- Easy to start and to test end-to-end, but hard to maintain as it grows.
+- **Scalability:** only the whole application can be scaled, not the parts under
+  load.
+- **Deployment:** every small change requires redeploying the entire system.
+
+**The microservices model**
+- An architectural approach that splits an application into small, independent
+  services, each running a single process and built around one business
+  capability.
+- Services communicate through lightweight mechanisms, usually **HTTP/REST** or
+  **gRPC**; an **API gateway** or **reverse proxy** manages the traffic.
+- **Advantages:** targeted scaling, technological agility (each service picks
+  its own language and database), resilience (a failure stays contained) and
+  autonomous teams with independent releases.
+- **Challenges:** distributed complexity (monitoring, log tracing, debugging),
+  network latency and data integrity across services (e.g. the Saga pattern).
+
+**Service communication and data**
+- **Synchronous:** REST (JSON over HTTP) or gRPC, waiting for an immediate
+  response.
+- **Asynchronous:** message queues (RabbitMQ, Kafka); the service publishes an
+  event and keeps working.
+- **Database-per-service:** microservices should never share a database;
+  keeping full isolation requires synchronising data through events (event-driven
+  architecture).
+- **Resilience:** the **circuit breaker** pattern stops calls to a failing
+  service to avoid a cascading collapse, combined with timeouts and fallbacks.
+- CI/CD is essential: releasing dozens of services by hand is impossible, so
+  tests, image builds and deployments are automated.
+
+**Monolith vs. microservices**
+
+| Monolith                          | Microservices                                  |
+| --------------------------------- | ---------------------------------------------- |
+| One executable, one codebase      | Small autonomous processes per domain          |
+| Global scaling only               | Dedicated replicas for hot services            |
+| One failure affects everything    | Errors confined to a single container          |
+| Redeploy everything per change    | Rolling updates, canary and A/B testing        |
+
+**Docker Compose**
+- A microservice architecture needs many containers running together
+  (frontend, backend, database, proxy); starting them one by one with
+  `docker run` is inefficient and error-prone.
+- **Docker Compose** defines and orchestrates multi-container applications with
+  a YAML file, usually `docker-compose.yaml`; a single `docker compose up`
+  creates and starts the whole stack.
+- **Structure:** `services` (the containers), `networks` (virtual networks) and
+  `volumes` (data persistence); the `version` field selected the old syntax and
+  is obsolete in Compose v2.
+- **Service keys:** `build` points to a Dockerfile, `image` selects a
+  pre-existing or tagged image, `environment` injects variables.
+- **Networking:** by default Compose creates one network for the application;
+  each container is reachable by its **service name** as hostname, e.g. the
+  frontend calls `http://backend:8000`.
+- **Persistence:** containers are ephemeral, so volumes map host directories
+  into containers for databases or hot reloading.
+- **Ports vs. expose:** `ports: "HOST:CONTAINER"` publishes a service outside
+  Docker; `expose` opens a port only to services on the same internal network,
+  ideal for databases and internal backends.
+- **Configuration:** `depends_on` controls startup order, and Compose reads
+  `.env` files automatically to inject credentials without hardcoding them.
+- **CLI:** `docker compose up -d` starts in the background, `docker compose down`
+  stops and removes containers, networks and volumes, `docker compose logs -f`
+  streams the logs and `docker compose build` rebuilds the images.
+
+**The reverse proxy (nginx)**
+- A server placed in front of one or more backend servers; instead of clients
+  talking to the backend directly, it intercepts HTTP requests, forwards them to
+  the right server and returns the response.
+- **Why:** hides the internal infrastructure (backends are not exposed to the
+  internet), balances load across instances, centralises SSL/TLS certificates
+  and serves static files such as the Angular application.
+- **nginx** is an event-driven, asynchronous web server and reverse proxy that
+  handles thousands of concurrent connections with low RAM usage; it is the
+  market standard for routing in microservice architectures.
+- **Role in the stack:** it receives HTTP on port 80, forwards `/api/...` to the
+  FastAPI container with `proxy_pass` and everything else (`/`) to the Angular
+  container.
+- **`nginx.conf` structure:** directives and blocks delimited by braces —
+  `events` (connection limits, `worker_connections`), `http` (global HTTP
+  settings, MIME types, logs and `server` blocks), `server` (a virtual host:
+  listening port and domain) and `location` (maps URL paths to resources or
+  proxies).
+- **Backend example:**
+
+  ```nginx
+  location /api/ {
+      proxy_pass http://backend:8000/;
+      proxy_set_header Host $host;
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  }
+  ```
+
+  The trailing slash in `proxy_pass` removes the `/api/` prefix before
+  forwarding the request.
+
+### Lab 5 — Full Exercise Statement
+
+> **Putting a multi-service architecture into production**
+>
+> 0 — Modify the FE and BE Dockerfiles so that they clone the repository at
+> build time.
+> 1 — Prepare a third Dockerfile to configure the reverse proxy.
+> 2 — Tag the images with `docker build -t`.
+> 3 — Create a `docker-compose.yaml` file that exposes the banking app through
+> a reverse proxy (use the tags defined above).
+>
+> References: <https://docs.docker.com/compose/gettingstarted/> and
+> <https://nginx.org/en/docs/beginners_guide.html#conf_structure>.
+
+### What Was Done in This Folder
+
+The exercise is implemented in [`lab5/`](./lab5), which is self-contained: it
+recreates the backend and frontend images from Lab 3 and adds a third image for
+the reverse proxy. The files are
+[`lab5/backend/Dockerfile`](./lab5/backend/Dockerfile),
+[`lab5/frontend/Dockerfile`](./lab5/frontend/Dockerfile),
+[`lab5/proxy/Dockerfile`](./lab5/proxy/Dockerfile),
+[`lab5/proxy/nginx.conf`](./lab5/proxy/nginx.conf) and
+[`lab5/docker-compose.yaml`](./lab5/docker-compose.yaml). The step-by-step
+instructions are in [`lab5/README.md`](./lab5/README.md).
+
+1. **Clone at build time (step 0).** Neither application image vendors the
+   source. `backend/Dockerfile` installs `git` on `python:3.12-slim` and runs
+   `git clone --depth 1 https://github.com/mmenapace/SomeBankingApp.git repo`;
+   `frontend/Dockerfile` does the same with `apk add --no-cache git` on
+   `node:22-alpine`. The backend then installs
+   `requirements.txt` plus `fastapi[standard]` and runs
+   `fastapi run main.py --host 0.0.0.0 --port 8000`; the frontend installs
+   dependencies with `npm ci` and runs
+   `npm start -- --host 0.0.0.0 --port 4200`.
+2. **Same-origin API calls.** The upstream Angular service hardcodes
+   `http://127.0.0.1:8000`. The frontend Dockerfile patches it at build time
+   with `sed -i 's|http://127.0.0.1:8000|/api|' …`, so the browser calls `/api`
+   on the origin that served the page. The proxy, not the host port, now owns
+   the API path and CORS is no longer involved.
+3. **Reverse proxy (step 1).** `proxy/Dockerfile` builds `FROM nginx:alpine` and
+   copies `proxy/nginx.conf` over the default virtual host.
+   `location /api/` proxies to `http://backend:8000/` and `location /` proxies
+   to `http://frontend:4200/`, forwarding `Upgrade`/`Connection` so the Angular
+   dev-server WebSocket keeps working. The backend and frontend are not
+   published on the host.
+4. **Tagged images (step 2).** From `lab5/`, the three builds produced:
+   - `docker build -t sss2026-banking-backend:lab5 ./backend` → image
+     `7a6df34b8f64`;
+   - `docker build -t sss2026-banking-frontend:lab5 ./frontend` → image
+     `920018cf685e`;
+   - `docker build -t sss2026-banking-proxy:lab5 ./proxy` → image
+     `6ca974d98578`.
+5. **Compose file (step 3).** `docker-compose.yaml` declares the `backend`
+   (`expose: 8000`), `frontend` (`expose: 4200`) and `proxy` (`8081:80`)
+   services, all using the tags above through `image:`. They share the
+   `banking-net` bridge network, where Compose resolves the service names
+   `backend` and `frontend`, and `depends_on` starts the proxy last.
+6. **Start.** `docker compose up -d` created the network `lab5_banking-net` and
+   the containers `lab5-backend-1`, `lab5-frontend-1` and `lab5-proxy-1`, all
+   reported as `Up` by `docker compose ps`.
+7. **Verification through the proxy.** `http://localhost:8081` returned
+   **HTTP 200** with the Angular page, `http://localhost:8081/api/docs` returned
+   **200** and `http://localhost:8081/api/transactions/audit` returned **200**.
+   The backend log showed
+   `172.19.0.4 - "GET /transactions/audit HTTP/1.1" 200 OK` — that address is
+   the proxy container, confirming the requests arrive through nginx. DevTools
+   confirmed `GET http://localhost:8081/api/transactions/audit` (**200**) and a
+   WebSocket upgrade (**101**).
+8. **Full API flow.** Two users were created through the proxy
+   (IDs `2` and `3`; ID `1` is the demo user in the bundled `bank.db`). An IBAN
+   transfer of €100 left the sender with €900 and the receiver with €1100. Card
+   `4000661098284466` (CVV `019`) was issued, recharged with €50 (sender €850,
+   card €50) and charged €20 at “Compose Coffee” (card €30).
+   `GET /api/transactions/audit` returned the `IBAN_TRANSFER`, `CARD_RECHARGE`
+   and `CARD_PAYMENT` entries, which the UI also displayed after a refresh.
+9. **Persistence.** The SQLite database lives at `backend/bank.db` inside the
+   backend container and the stack uses no volume, so the data is lost when the
+   container is removed. A volume would be the next step to persist it.
+10. **Cleanup.** `docker compose down` stops and removes the three containers
+    and the `lab5_banking-net` network; `--rmi local` also removes the images.
+
+The stack is left running on **http://localhost:8081**; it can be stopped from
+`lab5/` with `docker compose down`.
