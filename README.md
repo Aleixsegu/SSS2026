@@ -42,9 +42,13 @@ SSS2026/
 │   ├── lab2/              # Docker lab (Dockerfile, HTML page and instructions)
 │   ├── lab3/              # Web app lab (backend and frontend Dockerfiles)
 │   └── lab5/              # Compose lab (backend, frontend and reverse proxy)
-└── 07-cloud/              # Cloud part
-    ├── README.md          # specific README (topic 07 + Lab 4)
-    └── lecture_notes/     # course PDFs for this part
+├── 07-cloud/              # Cloud part
+│   ├── README.md          # specific README (topic 07 + Lab 4)
+│   └── lecture_notes/     # course PDFs for this part
+└── 09-jenkins/            # Jenkins part
+    ├── README.md          # specific README (topic 09 + Lab 6)
+    ├── lecture_notes/     # course PDFs for this part
+    └── lab6/              # Jenkins lab (Docker Compose, JCasC setup and Jenkinsfile)
 ```
 
 ## Part READMEs
@@ -55,3 +59,4 @@ here as the remaining parts are added.
 - [Git — version control, collaboration and open source (01–03)](./01,02,03-git/README.md)
 - [Docker — containerization, CLI, Dockerfile, Web APIs and Compose (04–06, 08)](./04,05,06,08-docker/README.md)
 - [Cloud — cloud computing, containers and Azure (07)](./07-cloud/README.md)
+- [Jenkins — automation server, pipelines and CI/CD (09)](./09-jenkins/README.md)

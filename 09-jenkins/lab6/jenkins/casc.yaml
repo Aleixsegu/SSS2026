@@ -1,0 +1,35 @@
+jenkins:
+  systemMessage: "SSS2026 — Lab 6: Jenkins automation server"
+  numExecutors: 2
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "admin"
+          password: "admin"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+jobs:
+  - script: |
+      freeStyleJob('banking-freestyle') {
+        description('Clone the personal repository and build the frontend and backend Docker images.')
+        scm {
+          git {
+            remote {
+              url('https://github.com/Aleixsegu/SSS2026.git')
+            }
+            branch('*/main')
+          }
+        }
+        steps {
+          shell('''
+            set -eu
+            docker version
+            docker build -t sss2026-banking-backend:jenkins ./04,05,06,08-docker/lab3/backend
+            docker build -t sss2026-banking-frontend:jenkins ./04,05,06,08-docker/lab3/frontend
+            docker images --format "{{.Repository}}:{{.Tag}} {{.ID}}" | grep sss2026-banking
+          ''')
+        }
+      }

@@ -1,0 +1,19 @@
+services:
+  jenkins:
+    build: ./jenkins
+    container_name: lab6-jenkins
+    user: root
+    ports:
+      - "8082:8080"
+      - "50000:50000"
+    environment:
+      - JAVA_OPTS=-Djenkins.install.runSetupWizard=false
+      - CASC_JENKINS_CONFIG=/var/jenkins_home/casc.yaml
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      # Docker-outside-of-Docker: use the host daemon for image builds.
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+volumes:
+  jenkins_home:

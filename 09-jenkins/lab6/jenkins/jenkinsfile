@@ -1,0 +1,42 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Clone repository') {
+            steps {
+                sh '''
+                    rm -rf sss2026
+                    git clone --depth 1 https://github.com/Aleixsegu/SSS2026.git sss2026
+                '''
+            }
+        }
+
+        stage('Check Docker') {
+            steps {
+                sh 'docker version'
+            }
+        }
+
+        stage('Build backend') {
+            steps {
+                dir('sss2026') {
+                    sh 'docker build -t sss2026-banking-backend:jenkins ./04,05,06,08-docker/lab3/backend'
+                }
+            }
+        }
+
+        stage('Build frontend') {
+            steps {
+                dir('sss2026') {
+                    sh 'docker build -t sss2026-banking-frontend:jenkins ./04,05,06,08-docker/lab3/frontend'
+                }
+            }
+        }
+
+        stage('Verify images') {
+            steps {
+                sh 'docker images --format "{{.Repository}}:{{.Tag}} {{.ID}}" | grep sss2026-banking'
+            }
+        }
+    }
+}
