@@ -1,0 +1,34 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.5
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:?Set KEYCLOAK_ADMIN_USER}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Set KEYCLOAK_ADMIN_PASSWORD}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./keycloak/banking-realm.json:/opt/keycloak/data/import/banking-realm.json:ro
+      - keycloak-data:/opt/keycloak/data
+
+  backend:
+    image: sss2026-banking-backend:keycloak
+    environment:
+      # Tokens are issued with the public URL used by the browser.
+      KEYCLOAK_ISSUER: http://localhost:8080/realms/banking
+      # Internal URL used to download the signing keys.
+      KEYCLOAK_JWKS_URL: http://keycloak:8080/realms/banking/protocol/openid-connect/certs
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      - keycloak
+
+  frontend:
+    image: sss2026-banking-frontend:keycloak
+    ports:
+      - "4200:4200"
+    depends_on:
+      - backend
+
+volumes:
+  keycloak-data:
